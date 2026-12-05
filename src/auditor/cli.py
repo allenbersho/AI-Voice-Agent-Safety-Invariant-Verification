@@ -73,9 +73,9 @@ def cmd_report(args: argparse.Namespace) -> int:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
-    if not llm.is_mock_mode() and not llm.is_ollama_reachable():
+    if not llm.is_mock_mode() and not llm.get_grok_api_key() and not llm.is_ollama_reachable():
         print(
-            f"WARNING: Ollama is unreachable at {llm.get_ollama_url()}; "
+            f"WARNING: Ollama is unreachable at {llm.get_ollama_url()} and GROK_API_KEY is unset; "
             "falling back to MOCK mode (test double).",
             file=sys.stderr,
         )

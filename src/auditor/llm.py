@@ -1,14 +1,17 @@
-"""LLM client for local Ollama /api/chat with a test-only MOCK mode."""
+"""LLM client for Grok API (when GROK_API_KEY is set), local Ollama /api/chat, and test MOCK mode."""
 
 from __future__ import annotations
 
 import json
 import os
+from pathlib import Path
 from typing import Callable
 
 import requests
 
 DEFAULT_MODEL = "llama3.1:8b"
+DEFAULT_GROK_MODEL = "grok-3-mini"
+DEFAULT_GROK_BASE_URL = "https://api.x.ai/v1"
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
 DEFAULT_SEED = 42
 DEFAULT_TIMEOUT_S = 60
@@ -17,15 +20,41 @@ DEFAULT_TIMEOUT_S = 60
 _mock_responder: Callable[[str], str] | None = None
 
 
+def load_dotenv(env_path: str | Path = ".env") -> None:
+    """Load key=value pairs from .env into os.environ without overwriting existing vars."""
+    path = Path(env_path)
+    if not path.is_file():
+        return
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key:
+            os.environ.setdefault(key, val)
+
+
 def set_mock_responder(fn: Callable[[str], str] | None) -> None:
     """Register or clear a test-double responder used when LLM_MODE=mock."""
     global _mock_responder
     _mock_responder = fn
 
 
+def get_grok_api_key() -> str:
+    """Return GROK_API_KEY (loading .env if needed), or empty string if unset."""
+    load_dotenv()
+    return os.getenv("GROK_API_KEY", "").strip()
+
+
 def get_model_name(model: str | None = None) -> str:
-    """Return the configured model name from argument or OLLAMA_MODEL env."""
-    return model or os.getenv("OLLAMA_MODEL") or DEFAULT_MODEL
+    """Return the configured model name for Grok or Ollama."""
+    if model:
+        return model
+    if get_grok_api_key():
+        return os.getenv("GROK_MODEL") or DEFAULT_GROK_MODEL
+    return os.getenv("OLLAMA_MODEL") or DEFAULT_MODEL
 
 
 def is_mock_mode() -> bool:
@@ -64,17 +93,51 @@ def _mock_chat(prompt: str) -> str:
     )
 
 
+def _grok_chat(
+    prompt: str,
+    api_key: str,
+    model: str | None = None,
+    timeout: int = DEFAULT_TIMEOUT_S,
+    seed: int = DEFAULT_SEED,
+) -> str:
+    base_url = (os.getenv("GROK_BASE_URL") or DEFAULT_GROK_BASE_URL).rstrip("/")
+    url = f"{base_url}/chat/completions"
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "model": get_model_name(model),
+        "messages": [{"role": "user", "content": prompt}],
+        "response_format": {"type": "json_object"},
+        "temperature": 0,
+        "seed": seed,
+    }
+    resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
+    resp.raise_for_status()
+    data = resp.json()
+    choices = data.get("choices") or []
+    content = choices[0].get("message", {}).get("content") if choices else None
+    if not isinstance(content, str):
+        raise ValueError("Grok response missing 'choices[0].message.content' string")
+    return content
+
+
 def chat(
     prompt: str,
     model: str | None = None,
     timeout: int = DEFAULT_TIMEOUT_S,
     seed: int = DEFAULT_SEED,
 ) -> str:
-    """Send prompt to Ollama /api/chat (or mock test double) and return raw content."""
+    """Send prompt to Grok API (if GROK_API_KEY set), Ollama /api/chat, or mock test double."""
     if is_mock_mode():
         return _mock_chat(prompt)
 
-    base_url = (os.getenv("OLLAMA_URL") or DEFAULT_OLLAMA_URL).rstrip("/")
+    api_key = get_grok_api_key()
+    if api_key:
+        return _grok_chat(prompt, api_key=api_key, model=model, timeout=timeout, seed=seed)
+
+    base_url = get_ollama_url()
     url = f"{base_url}/api/chat"
     payload = {
         "model": get_model_name(model),

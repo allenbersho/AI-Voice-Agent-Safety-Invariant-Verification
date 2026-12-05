@@ -120,3 +120,45 @@ def test_prompt_contains_policy_turns_and_excludes_expected():
     assert "Turn 1 [1.0s] agent:" in prompt
     assert "verify_identity" in prompt
     assert "expected" not in prompt
+
+
+def test_grok_api_call_when_key_set(monkeypatch):
+    monkeypatch.delenv("LLM_MODE", raising=False)
+    monkeypatch.setenv("GROK_API_KEY", "xai-test-key")
+    monkeypatch.setenv("GROK_MODEL", "grok-3-mini")
+
+    captured = {}
+
+    class FakeResp:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {"verdict": "PASS", "violations": [], "summary": "Grok ok."}
+                            )
+                        }
+                    }
+                ]
+            }
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        captured["url"] = url
+        captured["headers"] = headers
+        captured["json"] = json
+        captured["timeout"] = timeout
+        return FakeResp()
+
+    monkeypatch.setattr("src.auditor.llm.requests.post", fake_post)
+    result = audit_call(_sample_call())
+
+    assert result["verdict"] == "PASS"
+    assert result["model"] == "grok-3-mini"
+    assert captured["url"].endswith("/chat/completions")
+    assert captured["headers"]["Authorization"] == "Bearer xai-test-key"
+    assert captured["json"]["response_format"] == {"type": "json_object"}
+    assert captured["json"]["temperature"] == 0
