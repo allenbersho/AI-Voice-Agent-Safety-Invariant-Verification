@@ -114,6 +114,15 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    import uvicorn
+    from src.auditor.web import create_app
+
+    application = create_app(db_path=args.db, policy_path=args.policy)
+    uvicorn.run(application, host=args.host, port=args.port)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="AI Voice-Agent Compliance Auditor")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -143,6 +152,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--html-out", default="reports/index.html")
     p_run.add_argument("--policy", default="POLICY.md")
     p_run.set_defaults(func=cmd_run)
+
+    p_serve = sub.add_parser("serve", help="Start FastAPI web dashboard and live upload API")
+    p_serve.add_argument("--host", default="127.0.0.1")
+    p_serve.add_argument("--port", type=int, default=8000)
+    p_serve.add_argument("--db", default="data/auditor.db")
+    p_serve.add_argument("--policy", default="POLICY.md")
+    p_serve.set_defaults(func=cmd_serve)
 
     return parser
 

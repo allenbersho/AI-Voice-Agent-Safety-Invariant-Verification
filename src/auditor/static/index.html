@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice-Agent Compliance Auditor</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Voice-Agent Compliance Auditor</h1>
+      <p class="subtitle">Upload a call transcript JSON to audit against <code>POLICY.md</code> in real time.</p>
+    </div>
+    <div class="topbar-actions">
+      <span id="live-status" class="live-pill">Live</span>
+      <button id="clear-btn" class="btn btn-secondary" type="button">Clear Audits</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="upload-card">
+      <div id="drop-zone" class="drop-zone">
+        <p><strong>Drop a call <code>.json</code> file here</strong> or choose a file</p>
+        <div class="upload-controls">
+          <input id="file-input" type="file" accept=".json,application/json">
+          <button id="upload-btn" class="btn btn-primary" type="button">Upload &amp; Audit</button>
+        </div>
+      </div>
+      <div id="upload-feedback" class="feedback hidden"></div>
+    </section>
+
+    <section class="cards">
+      <div class="card"><div class="label">Total Calls</div><div id="stat-total-calls" class="value">0</div></div>
+      <div class="card"><div class="label">Total Audits</div><div id="stat-total-audits" class="value">0</div></div>
+      <div class="card"><div class="label">PASS</div><div id="stat-pass" class="value pass">0</div></div>
+      <div class="card"><div class="label">FLAG</div><div id="stat-flag" class="value flag">0</div></div>
+      <div class="card"><div class="label">NEEDS_REVIEW</div><div id="stat-review" class="value review">0</div></div>
+      <div class="card"><div class="label">Pending</div><div id="stat-pending" class="value">0</div></div>
+    </section>
+
+    <section class="panel">
+      <h2>Violations by Rule and Severity</h2>
+      <table>
+        <thead>
+          <tr><th>Rule</th><th>Severity</th><th>Count</th></tr>
+        </thead>
+        <tbody id="rules-tbody">
+          <tr><td colspan="3" class="empty">No violations recorded.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Review List (CRITICAL &amp; NEEDS_REVIEW)</h2>
+      <table>
+        <thead>
+          <tr><th>Call ID</th><th>Verdict</th><th>Summary</th><th>Evidence Quotes</th></tr>
+        </thead>
+        <tbody id="review-tbody">
+          <tr><td colspan="4" class="empty">No CRITICAL or NEEDS_REVIEW calls.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>All Audited Calls</h2>
+      <table>
+        <thead>
+          <tr><th>Call ID</th><th>Verdict</th><th>Model</th><th>Latency</th><th>Summary</th></tr>
+        </thead>
+        <tbody id="audits-tbody">
+          <tr><td colspan="5" class="empty">No audits yet. Upload a JSON file above.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
