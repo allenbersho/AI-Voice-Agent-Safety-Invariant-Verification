@@ -10,7 +10,7 @@ from pathlib import Path
 
 from src.auditor.audit import audit_call
 from src.auditor.db import init_db, insert_call, save_audit
-from src.auditor.report import format_report
+from src.auditor.report import format_report, generate_html_report
 from src.auditor.watcher import run_forever, validate_call
 
 
@@ -62,6 +62,8 @@ def cmd_report(args: argparse.Namespace) -> int:
     conn = init_db(args.db)
     try:
         print(format_report(conn))
+        out = generate_html_report(conn, out_path=args.html_out)
+        print(f"HTML report written to {out}")
     finally:
         conn.close()
     return 0
@@ -84,8 +86,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_audit.add_argument("--policy", default="POLICY.md")
     p_audit.set_defaults(func=cmd_audit_file)
 
-    p_report = sub.add_parser("report", help="Print audit summary report")
+    p_report = sub.add_parser("report", help="Print audit summary report and write HTML")
     p_report.add_argument("--db", default="data/auditor.db")
+    p_report.add_argument("--html-out", default="reports/index.html")
     p_report.set_defaults(func=cmd_report)
 
     return parser
