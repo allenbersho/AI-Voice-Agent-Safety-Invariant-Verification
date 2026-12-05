@@ -48,12 +48,28 @@ def get_groq_api_key() -> str:
     return (os.getenv("GROQ_API_KEY") or os.getenv("GROK_API_KEY") or "").strip()
 
 
+def get_groq_base_url() -> str:
+    """Return the Groq base URL, routing gsk_ keys away from xAI's default URL."""
+    base_url = (
+        os.getenv("GROQ_BASE_URL")
+        or os.getenv("GROK_BASE_URL")
+        or DEFAULT_GROQ_BASE_URL
+    ).rstrip("/")
+    api_key = get_groq_api_key()
+    if (os.getenv("GROQ_API_KEY") or api_key.startswith("gsk_")) and "api.x.ai" in base_url:
+        return DEFAULT_GROQ_BASE_URL
+    return base_url
+
+
 def get_model_name(model: str | None = None) -> str:
     """Return the configured model name for Groq or Ollama."""
     if model:
         return model
     if not is_mock_mode() and get_groq_api_key():
-        return os.getenv("GROQ_MODEL") or os.getenv("GROK_MODEL") or DEFAULT_GROQ_MODEL
+        chosen = os.getenv("GROQ_MODEL") or os.getenv("GROK_MODEL") or DEFAULT_GROQ_MODEL
+        if "groq.com" in get_groq_base_url() and chosen.startswith("grok-"):
+            return DEFAULT_GROQ_MODEL
+        return chosen
     return os.getenv("OLLAMA_MODEL") or DEFAULT_MODEL
 
 
@@ -100,24 +116,14 @@ def _groq_chat(
     timeout: int = DEFAULT_TIMEOUT_S,
     seed: int = DEFAULT_SEED,
 ) -> str:
-    base_url = (
-        os.getenv("GROQ_BASE_URL")
-        or os.getenv("GROK_BASE_URL")
-        or DEFAULT_GROQ_BASE_URL
-    ).rstrip("/")
-    # If .env still has xAI's URL from earlier, route gsk_ keys to Groq automatically.
-    if api_key.startswith("gsk_") and "api.x.ai" in base_url:
-        base_url = DEFAULT_GROQ_BASE_URL
+    base_url = get_groq_base_url()
     url = f"{base_url}/chat/completions"
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
     }
-    used_model = get_model_name(model)
-    if api_key.startswith("gsk_") and used_model.startswith("grok-"):
-        used_model = DEFAULT_GROQ_MODEL
     payload = {
-        "model": used_model,
+        "model": get_model_name(model),
         "messages": [{"role": "user", "content": prompt}],
         "response_format": {"type": "json_object"},
         "temperature": 0,
