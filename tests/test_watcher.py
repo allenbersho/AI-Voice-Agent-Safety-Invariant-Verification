@@ -167,7 +167,7 @@ def test_cli_audit_file_and_report(tmp_path, monkeypatch, capsys):
     out1 = capsys.readouterr().out
     assert "call-cli-1" in out1
 
-    rc2 = cli.main(["report", "--db", str(db_path)])
+    rc2 = cli.main(["report", "--db", str(db_path), "--html-out", str(tmp_path / "index.html")])
     assert rc2 == 0
     out2 = capsys.readouterr().out
     assert "Calls: 1" in out2
