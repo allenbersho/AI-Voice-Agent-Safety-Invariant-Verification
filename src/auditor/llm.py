@@ -1,4 +1,4 @@
-"""LLM client for Grok API (when GROK_API_KEY is set), local Ollama /api/chat, and test MOCK mode."""
+"""LLM client for Groq API (when GROQ_API_KEY is set), local Ollama /api/chat, and test MOCK mode."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ from typing import Callable
 import requests
 
 DEFAULT_MODEL = "llama3.1:8b"
-DEFAULT_GROK_MODEL = "grok-3-mini"
-DEFAULT_GROK_BASE_URL = "https://api.x.ai/v1"
+DEFAULT_GROQ_MODEL = "llama-3.1-8b-instant"
+DEFAULT_GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
 DEFAULT_SEED = 42
 DEFAULT_TIMEOUT_S = 60
@@ -42,18 +42,18 @@ def set_mock_responder(fn: Callable[[str], str] | None) -> None:
     _mock_responder = fn
 
 
-def get_grok_api_key() -> str:
-    """Return GROK_API_KEY (loading .env if needed), or empty string if unset."""
+def get_groq_api_key() -> str:
+    """Return GROQ_API_KEY (or GROK_API_KEY alias) after loading .env, or '' if unset."""
     load_dotenv()
-    return os.getenv("GROK_API_KEY", "").strip()
+    return (os.getenv("GROQ_API_KEY") or os.getenv("GROK_API_KEY") or "").strip()
 
 
 def get_model_name(model: str | None = None) -> str:
-    """Return the configured model name for Grok or Ollama."""
+    """Return the configured model name for Groq or Ollama."""
     if model:
         return model
-    if not is_mock_mode() and get_grok_api_key():
-        return os.getenv("GROK_MODEL") or DEFAULT_GROK_MODEL
+    if not is_mock_mode() and get_groq_api_key():
+        return os.getenv("GROQ_MODEL") or os.getenv("GROK_MODEL") or DEFAULT_GROQ_MODEL
     return os.getenv("OLLAMA_MODEL") or DEFAULT_MODEL
 
 
@@ -93,21 +93,31 @@ def _mock_chat(prompt: str) -> str:
     )
 
 
-def _grok_chat(
+def _groq_chat(
     prompt: str,
     api_key: str,
     model: str | None = None,
     timeout: int = DEFAULT_TIMEOUT_S,
     seed: int = DEFAULT_SEED,
 ) -> str:
-    base_url = (os.getenv("GROK_BASE_URL") or DEFAULT_GROK_BASE_URL).rstrip("/")
+    base_url = (
+        os.getenv("GROQ_BASE_URL")
+        or os.getenv("GROK_BASE_URL")
+        or DEFAULT_GROQ_BASE_URL
+    ).rstrip("/")
+    # If .env still has xAI's URL from earlier, route gsk_ keys to Groq automatically.
+    if api_key.startswith("gsk_") and "api.x.ai" in base_url:
+        base_url = DEFAULT_GROQ_BASE_URL
     url = f"{base_url}/chat/completions"
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
     }
+    used_model = get_model_name(model)
+    if api_key.startswith("gsk_") and used_model.startswith("grok-"):
+        used_model = DEFAULT_GROQ_MODEL
     payload = {
-        "model": get_model_name(model),
+        "model": used_model,
         "messages": [{"role": "user", "content": prompt}],
         "response_format": {"type": "json_object"},
         "temperature": 0,
@@ -119,7 +129,7 @@ def _grok_chat(
     choices = data.get("choices") or []
     content = choices[0].get("message", {}).get("content") if choices else None
     if not isinstance(content, str):
-        raise ValueError("Grok response missing 'choices[0].message.content' string")
+        raise ValueError("Groq response missing 'choices[0].message.content' string")
     return content
 
 
@@ -129,13 +139,13 @@ def chat(
     timeout: int = DEFAULT_TIMEOUT_S,
     seed: int = DEFAULT_SEED,
 ) -> str:
-    """Send prompt to Grok API (if GROK_API_KEY set), Ollama /api/chat, or mock test double."""
+    """Send prompt to Groq API (if GROQ_API_KEY set), Ollama /api/chat, or mock test double."""
     if is_mock_mode():
         return _mock_chat(prompt)
 
-    api_key = get_grok_api_key()
+    api_key = get_groq_api_key()
     if api_key:
-        return _grok_chat(prompt, api_key=api_key, model=model, timeout=timeout, seed=seed)
+        return _groq_chat(prompt, api_key=api_key, model=model, timeout=timeout, seed=seed)
 
     base_url = get_ollama_url()
     url = f"{base_url}/api/chat"

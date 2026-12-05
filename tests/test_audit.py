@@ -122,10 +122,11 @@ def test_prompt_contains_policy_turns_and_excludes_expected():
     assert "expected" not in prompt
 
 
-def test_grok_api_call_when_key_set(monkeypatch):
+def test_groq_api_call_when_key_set(monkeypatch):
     monkeypatch.delenv("LLM_MODE", raising=False)
-    monkeypatch.setenv("GROK_API_KEY", "xai-test-key")
-    monkeypatch.setenv("GROK_MODEL", "grok-3-mini")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test_key")
+    monkeypatch.setenv("GROQ_MODEL", "llama-3.1-8b-instant")
+    monkeypatch.setenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
 
     captured = {}
 
@@ -139,7 +140,7 @@ def test_grok_api_call_when_key_set(monkeypatch):
                     {
                         "message": {
                             "content": json.dumps(
-                                {"verdict": "PASS", "violations": [], "summary": "Grok ok."}
+                                {"verdict": "PASS", "violations": [], "summary": "Groq ok."}
                             )
                         }
                     }
@@ -157,8 +158,8 @@ def test_grok_api_call_when_key_set(monkeypatch):
     result = audit_call(_sample_call())
 
     assert result["verdict"] == "PASS"
-    assert result["model"] == "grok-3-mini"
-    assert captured["url"].endswith("/chat/completions")
-    assert captured["headers"]["Authorization"] == "Bearer xai-test-key"
+    assert result["model"] == "llama-3.1-8b-instant"
+    assert captured["url"] == "https://api.groq.com/openai/v1/chat/completions"
+    assert captured["headers"]["Authorization"] == "Bearer gsk_test_key"
     assert captured["json"]["response_format"] == {"type": "json_object"}
     assert captured["json"]["temperature"] == 0
