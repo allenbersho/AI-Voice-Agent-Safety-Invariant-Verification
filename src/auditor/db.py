@@ -96,6 +96,36 @@ def next_pending(conn: sqlite3.Connection) -> dict[str, Any] | None:
     return dict(row) if row is not None else None
 
 
+def mark_in_progress(conn: sqlite3.Connection, call_id: str) -> None:
+    """Mark a PENDING call as IN_PROGRESS before auditing."""
+    conn.execute(
+        "UPDATE calls SET status = 'IN_PROGRESS' WHERE call_id = ? AND status = 'PENDING'",
+        (call_id,),
+    )
+    conn.commit()
+
+
+def reset_in_progress(conn: sqlite3.Connection) -> int:
+    """Recover calls left IN_PROGRESS after a crash/restart.
+
+    Calls that already have an audit row are marked DONE; others are reset to PENDING.
+    Returns the number of calls reset to PENDING.
+    """
+    conn.execute(
+        """
+        UPDATE calls
+        SET status = 'DONE'
+        WHERE status = 'IN_PROGRESS'
+          AND call_id IN (SELECT call_id FROM audits)
+        """
+    )
+    cur = conn.execute(
+        "UPDATE calls SET status = 'PENDING' WHERE status = 'IN_PROGRESS'"
+    )
+    conn.commit()
+    return cur.rowcount
+
+
 def save_audit(
     conn: sqlite3.Connection,
     call_id: str,
@@ -145,6 +175,7 @@ def counts(conn: sqlite3.Connection) -> dict[str, int]:
         "done": 0,
         "total_audits": 0,
         "PASS": 0,
+        "FLAG": 0,
         "FAIL": 0,
         "NEEDS_REVIEW": 0,
     }

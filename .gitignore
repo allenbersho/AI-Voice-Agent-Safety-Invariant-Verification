@@ -20,8 +20,10 @@ env/
 *.sqlite
 *.sqlite3
 
-# Runtime inbox files
+# Runtime inbox / processed / rejected files
 data/inbox/*.json
+data/processed/
+data/rejected/
 
 # OS / Editor
 .DS_Store
