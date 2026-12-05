@@ -7,6 +7,7 @@ from src.auditor import cli, llm
 
 def test_cli_run_falls_back_to_mock_when_ollama_unreachable(tmp_path, monkeypatch, capsys):
     monkeypatch.delenv("LLM_MODE", raising=False)
+    monkeypatch.setattr(llm, "get_grok_api_key", lambda: "")
     monkeypatch.setattr(llm, "is_ollama_reachable", lambda timeout=2.0: False)
     llm.set_mock_responder(None)
 

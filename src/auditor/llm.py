@@ -52,7 +52,7 @@ def get_model_name(model: str | None = None) -> str:
     """Return the configured model name for Grok or Ollama."""
     if model:
         return model
-    if get_grok_api_key():
+    if not is_mock_mode() and get_grok_api_key():
         return os.getenv("GROK_MODEL") or DEFAULT_GROK_MODEL
     return os.getenv("OLLAMA_MODEL") or DEFAULT_MODEL
 
