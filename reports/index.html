@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Voice-Agent Compliance Audit Report</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 2rem; color: #1f2937; background: #f9fafb; }
+    h1, h2 { color: #111827; }
+    .meta { color: #6b7280; font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .cards { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem 1.25rem; min-width: 140px; }
+    .card .label { font-size: 0.8rem; color: #6b7280; text-transform: uppercase; }
+    .card .value { font-size: 1.6rem; font-weight: 700; margin-top: 0.25rem; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; margin-bottom: 2rem; }
+    th, td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+    th { background: #f3f4f6; font-weight: 600; }
+    ul { margin: 0; padding-left: 1.2rem; }
+    .badge { padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+    .badge-PASS { background: #dcfce7; color: #166534; }
+    .badge-FLAG { background: #fee2e2; color: #991b1b; }
+    .badge-NEEDS_REVIEW { background: #fef3c7; color: #92400e; }
+  </style>
+</head>
+<body>
+  <h1>Voice-Agent Compliance Audit Report</h1>
+  <div class="meta">Generated at 2026-12-05T16:46:21.579356+00:00</div>
+
+  <div class="cards">
+    <div class="card"><div class="label">Total Calls</div><div class="value">0</div></div>
+    <div class="card"><div class="label">Total Audits</div><div class="value">0</div></div>
+    <div class="card"><div class="label">PASS</div><div class="value">0</div></div>
+    <div class="card"><div class="label">FLAG</div><div class="value">0</div></div>
+    <div class="card"><div class="label">NEEDS_REVIEW</div><div class="value">0</div></div>
+    <div class="card"><div class="label">Pending</div><div class="value">0</div></div>
+  </div>
+
+  <h2>Violations by Rule and Severity</h2>
+  <table>
+    <thead><tr><th>Rule</th><th>Severity</th><th>Count</th></tr></thead>
+    <tbody>
+      <tr><td colspan="3">No violations recorded.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Review List (CRITICAL &amp; NEEDS_REVIEW)</h2>
+  <table>
+    <thead><tr><th>Call ID</th><th>Verdict</th><th>Summary</th><th>Evidence Quotes</th></tr></thead>
+    <tbody>
+      <tr><td colspan="4">No CRITICAL or NEEDS_REVIEW calls.</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>
