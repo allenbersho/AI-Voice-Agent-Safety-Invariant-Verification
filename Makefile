@@ -13,4 +13,4 @@ watch:
 	@echo "TODO: watch inbox for new transcripts"
 
 eval:
-	@echo "TODO: evaluate against sample dataset"
+	python -m src.tools.evaluate --samples-dir data/samples/test
