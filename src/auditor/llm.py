@@ -33,6 +33,21 @@ def is_mock_mode() -> bool:
     return os.getenv("LLM_MODE", "").strip().lower() == "mock"
 
 
+def get_ollama_url() -> str:
+    """Return the configured Ollama base URL."""
+    return (os.getenv("OLLAMA_URL") or DEFAULT_OLLAMA_URL).rstrip("/")
+
+
+def is_ollama_reachable(timeout: float = 2.0) -> bool:
+    """Return True if Ollama responds at OLLAMA_URL/api/tags."""
+    url = f"{get_ollama_url()}/api/tags"
+    try:
+        resp = requests.get(url, timeout=timeout)
+        return resp.status_code == 200
+    except Exception:
+        return False
+
+
 def _mock_chat(prompt: str) -> str:
     """TEST DOUBLE: deterministic offline response for tests and CI only."""
     if _mock_responder is not None:

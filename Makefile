@@ -1,16 +1,16 @@
 .PHONY: install test run watch eval
 
 install:
-	@echo "TODO: install dependencies"
+	pip install -r requirements.txt
 
 test:
-	@echo "TODO: run tests"
+	pytest -q
 
 run:
-	@echo "TODO: run end-to-end pipeline"
+	python -m src.auditor.cli run
 
 watch:
-	@echo "TODO: watch inbox for new transcripts"
+	python -m src.auditor.cli watch
 
 eval:
 	python -m src.tools.evaluate --samples-dir data/samples/test

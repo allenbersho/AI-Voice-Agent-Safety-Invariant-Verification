@@ -5,13 +5,16 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 
+from src.auditor import llm
 from src.auditor.audit import audit_call
 from src.auditor.db import init_db, insert_call, save_audit
 from src.auditor.report import format_report, generate_html_report
-from src.auditor.watcher import run_forever, validate_call
+from src.auditor.watcher import process_pending, run_forever, validate_call
+from src.tools.evaluate import evaluate_folder, format_metrics_table
 
 
 def cmd_watch(args: argparse.Namespace) -> int:
@@ -69,6 +72,48 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_run(args: argparse.Namespace) -> int:
+    if not llm.is_mock_mode() and not llm.is_ollama_reachable():
+        print(
+            f"WARNING: Ollama is unreachable at {llm.get_ollama_url()}; "
+            "falling back to MOCK mode (test double).",
+            file=sys.stderr,
+        )
+        os.environ["LLM_MODE"] = "mock"
+
+    conn = init_db(args.db)
+    try:
+        samples_path = Path(args.samples_dir)
+        for path in sorted(samples_path.glob("*.json")):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            ok, err = validate_call(data)
+            if not ok:
+                print(f"Skipping invalid sample {path.name}: {err}", file=sys.stderr)
+                continue
+            metadata = {
+                "started_at": data["started_at"],
+                "customer_tz": data["customer_tz"],
+                "do_not_call": data["do_not_call"],
+                "tool_calls": data.get("tool_calls") or [],
+            }
+            insert_call(conn, data["call_id"], data["turns"], metadata_json=metadata)
+
+        process_pending(conn, policy_path=args.policy)
+        html_out = generate_html_report(conn, out_path=args.html_out)
+    finally:
+        conn.close()
+
+    metrics = evaluate_folder(
+        samples_dir=args.samples_dir,
+        out_path=args.metrics_out,
+        policy_path=args.policy,
+    )
+    print(format_metrics_table(metrics))
+    print(f"Metrics written to {args.metrics_out}")
+    print(f"HTML report written to {html_out}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="AI Voice-Agent Compliance Auditor")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -90,6 +135,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_report.add_argument("--db", default="data/auditor.db")
     p_report.add_argument("--html-out", default="reports/index.html")
     p_report.set_defaults(func=cmd_report)
+
+    p_run = sub.add_parser("run", help="Init DB, audit test samples, and write reports")
+    p_run.add_argument("--samples-dir", default="data/samples/test")
+    p_run.add_argument("--db", default="data/auditor.db")
+    p_run.add_argument("--metrics-out", default="reports/metrics.json")
+    p_run.add_argument("--html-out", default="reports/index.html")
+    p_run.add_argument("--policy", default="POLICY.md")
+    p_run.set_defaults(func=cmd_run)
 
     return parser
 
