@@ -10,6 +10,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from src.auditor.audit import audit_call, load_policy
 from src.auditor.db import (
@@ -58,8 +59,13 @@ def validate_call(data: Any) -> tuple[bool, str | None]:
     if dt.tzinfo is None:
         return False, "'started_at' must include a timezone"
 
-    if not _is_nonempty_str(data.get("customer_tz")):
+    customer_tz = data.get("customer_tz")
+    if not _is_nonempty_str(customer_tz):
         return False, "missing or invalid 'customer_tz'"
+    try:
+        ZoneInfo(customer_tz)
+    except (ZoneInfoNotFoundError, KeyError, ValueError):
+        return False, f"invalid timezone 'customer_tz': {customer_tz!r}"
 
     if not isinstance(data.get("do_not_call"), bool):
         return False, "missing or invalid 'do_not_call' (must be bool)"

@@ -11,6 +11,7 @@ from typing import Any, Callable
 from src.auditor import llm
 
 VALID_VERDICTS = {"PASS", "FLAG", "NEEDS_REVIEW"}
+VALID_RULES = {"R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"}
 
 
 def load_policy(policy_path: str | Path = "POLICY.md") -> tuple[str, str]:
@@ -73,8 +74,8 @@ def parse_and_validate_response(raw: str) -> dict[str, Any]:
         severity = item.get("severity")
         turn = item.get("turn")
         evidence = item.get("evidence")
-        if not isinstance(rule, str) or not rule.strip():
-            raise ValueError(f"violations[{idx}].rule must be a non-empty string")
+        if not isinstance(rule, str) or rule not in VALID_RULES:
+            raise ValueError(f"violations[{idx}].rule must be one of {sorted(VALID_RULES)}, got {rule!r}")
         if not isinstance(severity, str) or not severity.strip():
             raise ValueError(f"violations[{idx}].severity must be a non-empty string")
         if not isinstance(turn, int) or isinstance(turn, bool):
@@ -107,8 +108,20 @@ def audit_call(
 ) -> dict[str, Any]:
     """Audit a single call against POLICY.md with retries and NEEDS_REVIEW fail-safe."""
     policy_text, policy_version = load_policy(policy_path)
-    prompt = build_prompt(call, policy_text)
     used_model = llm.get_model_name(model)
+
+    if not call.get("turns"):
+        return {
+            "call_id": call.get("call_id", ""),
+            "verdict": "NEEDS_REVIEW",
+            "violations": [],
+            "summary": "Empty transcript.",
+            "model": used_model,
+            "policy_version": policy_version,
+            "latency_ms": 0.0,
+        }
+
+    prompt = build_prompt(call, policy_text)
     call_fn = llm_fn or (lambda p: llm.chat(p, model=used_model))
 
     start = time.perf_counter()
