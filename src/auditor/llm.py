@@ -10,7 +10,7 @@ from typing import Callable
 import requests
 
 DEFAULT_MODEL = "llama3.1:8b"
-DEFAULT_GROQ_MODEL = "llama-3.1-8b-instant"
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b"
 DEFAULT_GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
 DEFAULT_SEED = 42
