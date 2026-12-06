@@ -1,6 +1,6 @@
 {
   "samples_dir": "data\\samples\\test",
-  "evaluated_at": "2026-12-05T18:12:11.418940+00:00",
+  "evaluated_at": "2026-12-06T10:10:47.504858+00:00",
   "model": "openai/gpt-oss-20b",
   "policy_version": "5d1672a1",
   "total_calls": 3,
@@ -72,13 +72,13 @@
     }
   },
   "latency_ms": {
-    "avg": 1027.32,
-    "p95": 1244.24
+    "avg": 984.09,
+    "p95": 1036.49
   },
   "throughput": {
-    "wall_seconds": 3.1424,
-    "calls_per_second": 0.9547,
-    "projected_100k_seconds": 104747.4,
-    "projected_100k_hours": 29.1
+    "wall_seconds": 2.9968,
+    "calls_per_second": 1.0011,
+    "projected_100k_seconds": 99893.9,
+    "projected_100k_hours": 27.75
   }
 }

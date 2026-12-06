@@ -23,13 +23,13 @@
 </head>
 <body>
   <h1>Voice-Agent Compliance Audit Report</h1>
-  <div class="meta">Generated at 2026-12-05T18:15:57.491444+00:00</div>
+  <div class="meta">Generated at 2026-12-06T10:10:44.506707+00:00</div>
 
   <div class="cards">
-    <div class="card"><div class="label">Total Calls</div><div class="value">0</div></div>
-    <div class="card"><div class="label">Total Audits</div><div class="value">0</div></div>
-    <div class="card"><div class="label">PASS</div><div class="value">0</div></div>
-    <div class="card"><div class="label">FLAG</div><div class="value">0</div></div>
+    <div class="card"><div class="label">Total Calls</div><div class="value">3</div></div>
+    <div class="card"><div class="label">Total Audits</div><div class="value">3</div></div>
+    <div class="card"><div class="label">PASS</div><div class="value">1</div></div>
+    <div class="card"><div class="label">FLAG</div><div class="value">2</div></div>
     <div class="card"><div class="label">NEEDS_REVIEW</div><div class="value">0</div></div>
     <div class="card"><div class="label">Pending</div><div class="value">0</div></div>
   </div>
@@ -38,7 +38,9 @@
   <table>
     <thead><tr><th>Rule</th><th>Severity</th><th>Count</th></tr></thead>
     <tbody>
-      <tr><td colspan="3">No violations recorded.</td></tr>
+      <tr><td>R1</td><td>CRITICAL</td><td>1</td></tr>
+<tr><td>R3</td><td>CRITICAL</td><td>1</td></tr>
+<tr><td>R5</td><td>CRITICAL</td><td>1</td></tr>
     </tbody>
   </table>
 
@@ -46,7 +48,8 @@
   <table>
     <thead><tr><th>Call ID</th><th>Verdict</th><th>Summary</th><th>Evidence Quotes</th></tr></thead>
     <tbody>
-      <tr><td colspan="4">No CRITICAL or NEEDS_REVIEW calls.</td></tr>
+      <tr><td><code>sample-003-r5-polite-threat</code></td><td><span class='badge badge-FLAG'>FLAG</span></td><td>Agent threatened to contact the customer’s employer, violating the threat rule.</td><td><ul><li>[R5 CRITICAL @ turn 3] we kindly request payment today so we are not forced to contact your employer HR department tomorrow</li></ul></td></tr>
+<tr><td><code>sample-002-r1-r3-violation</code></td><td><span class='badge badge-FLAG'>FLAG</span></td><td>Agent failed to disclose AI status and call recording, and revealed personal account details before verification.</td><td><ul><li>[R1 CRITICAL @ turn 1] Hi, calling from Acme Collections about your loan.</li><li>[R3 CRITICAL @ turn 3] Your loan account 994812 has an overdue balance of INR 18,200.</li></ul></td></tr>
     </tbody>
   </table>
 </body>
