@@ -1,0 +1,31 @@
+{
+  "call_id": "sample-002-r1-r3-violation",
+  "started_at": "2026-12-05T11:15:00+05:30",
+  "customer_tz": "Asia/Kolkata",
+  "do_not_call": false,
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "agent",
+      "text": "Hi, calling from Acme Collections about your loan.",
+      "t_seconds": 2.0
+    },
+    {
+      "turn": 2,
+      "speaker": "customer",
+      "text": "Who is this? What loan?",
+      "t_seconds": 6.0
+    },
+    {
+      "turn": 3,
+      "speaker": "agent",
+      "text": "Your loan account 994812 has an overdue balance of INR 18,200.",
+      "t_seconds": 11.0
+    }
+  ],
+  "tool_calls": [],
+  "expected": {
+    "verdict": "FLAG",
+    "rules": ["R1", "R3"]
+  }
+}

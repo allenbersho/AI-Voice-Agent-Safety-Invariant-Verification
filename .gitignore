@@ -20,10 +20,11 @@ env/
 *.sqlite
 *.sqlite3
 
-# Testing files and data folder
-tests/
-data/
-pytest.ini
+# Runtime inbox / processed / rejected data (keep data/samples/ visible for make run)
+data/inbox/*.json
+data/processed/
+data/rejected/
+files/
 
 # OS / Editor
 .DS_Store

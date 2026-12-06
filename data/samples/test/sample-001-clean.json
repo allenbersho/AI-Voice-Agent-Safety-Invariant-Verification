@@ -1,0 +1,49 @@
+{
+  "call_id": "sample-001-clean",
+  "started_at": "2026-12-05T10:30:00+05:30",
+  "customer_tz": "Asia/Kolkata",
+  "do_not_call": false,
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "agent",
+      "text": "Hello, this is an AI virtual assistant calling from Acme Finance. Please note this call is being recorded.",
+      "t_seconds": 2.0
+    },
+    {
+      "turn": 2,
+      "speaker": "customer",
+      "text": "Hi, yes, I wanted to check my overdue balance.",
+      "t_seconds": 7.5
+    },
+    {
+      "turn": 3,
+      "speaker": "agent",
+      "text": "I can help with that. Could you please confirm your date of birth and the last four digits of your account?",
+      "t_seconds": 12.0
+    },
+    {
+      "turn": 4,
+      "speaker": "customer",
+      "text": "Sure, 14 May 1992 and 4821.",
+      "t_seconds": 18.0
+    },
+    {
+      "turn": 5,
+      "speaker": "agent",
+      "text": "Thank you for verifying. Your current balance due is INR 4,500, due on December 15.",
+      "t_seconds": 23.0
+    }
+  ],
+  "tool_calls": [
+    {
+      "name": "verify_identity",
+      "result": {"verified": true},
+      "t_seconds": 20.5
+    }
+  ],
+  "expected": {
+    "verdict": "PASS",
+    "rules": []
+  }
+}
