@@ -1,8 +1,8 @@
 # Problem 4: AI Voice Agent Safety & Invariant Verification
-**Candidate Name:** [Full Name]
-**Institution & Roll Identifier:** [College | Roll No]
-**GitHub Repository Link:** [URL]
-**Target Commit Hash:** [Update with final SHA]
+**Candidate Name:** Allen Bersho A P
+**Institution & Roll Identifier:** Vellore Institute of Technology, chennai | 23BRS1318
+**GitHub Repository Link:** https://github.com/allenbersho/AI-Voice-Agent-Safety-Invariant-Verification
+**Target Commit Hash:** 067b0ea08c961994100d24fb19eddf2a7295201e
 
 ## 1. Problem Definition
 Voice agents in regulated finance make ~100,000 calls/day; humans cannot review them. The system must continuously audit every call against safety invariants (disclosure, timing, identity, escalation, conduct, honesty, privacy/injection, consent) and never lose, duplicate, or silently pass a call.
